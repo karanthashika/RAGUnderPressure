@@ -22,6 +22,31 @@ The Python 3.12.10 utilities extract page text, validate passages and ranked res
 
 Once your retriever works, try the [60-question NCERT Biology benchmark](benchmarks/README.md). Use the question text for ranking and save the gold labels for evaluation.
 
+## Dataset Exploration Utility
+
+The repository also includes a dataset exploration script at `scripts/explore_dataset.py`. It helps inspect and validate the NCERT Biology dataset.
+
+### Requirements
+
+- Python 3.12
+- PyMuPDF
+
+Install the project dependencies:
+
+```powershell
+pip install -r starter/requirements.txt
+```
+
+### Run
+
+After downloading and placing the NCERT Biology PDFs in the expected `NCERT_RAG_DATA` folder, run:
+
+```powershell
+python scripts/explore_dataset.py
+```
+
+The utility checks PDF availability, physical page counts, Page ID coverage, duplicate identifiers, and page-position discrepancies. It also displays page totals separately for Classes 11 and 12.
+
 ## Learning resources
 
 | Resource | What you'll learn |

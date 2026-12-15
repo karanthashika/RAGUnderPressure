@@ -107,33 +107,55 @@ def main():
     documents = load_manifest()
     pages = load_pages()
 
-    (
-    total_pages,
-    missing_files,
-    incorrect_counts,
-    unreadable_files,
-) = inspect_pdfs(documents)
-
-    expected_pages = sum(
-        document["physical_page_count"] for document in documents
-    )
-
-    unique_count, duplicate_ids, missing_pages, unexpected_pages, duplicate_pages = (
-        validate_page_ids(pages, documents)
-)
+    total_pages = 0
+    all_missing = []
+    all_incorrect = []
+    all_unreadable = []
 
     print("\n===== NCERT BIOLOGY DATASET REPORT =====")
-    print(f"Documents in manifest: {len(documents)}")
-    print(f"PDF pages inspected: {total_pages}")
-    print(f"Expected PDF pages: {expected_pages}")
+
+    for class_number in sorted({doc["class"] for doc in documents}):
+        class_documents = [
+            doc for doc in documents
+            if doc["class"] == class_number
+        ]
+
+        actual_pages, missing, incorrect, unreadable = inspect_pdfs(
+            class_documents
+        )
+
+        total_pages += actual_pages
+        all_missing.extend(missing)
+        all_incorrect.extend(incorrect)
+        all_unreadable.extend(unreadable)
+
+        print(f"\nClass {class_number}:")
+        print(f"PDFs: {len(class_documents) - len(missing) - len(unreadable)}")
+        print(f"Pages counted: {actual_pages}")
+
+    expected_pages = sum(
+        doc["physical_page_count"] for doc in documents
+    )
+
+    (
+        unique_count,
+        duplicate_ids,
+        missing_pages,
+        unexpected_pages,
+        duplicate_pages,
+    ) = validate_page_ids(pages, documents)
+
+    print("\nOverall:")
+    print(f"Documents: {len(documents)}")
+    print(f"PDF pages: {total_pages}/{expected_pages}")
     print(f"Unique Page IDs: {unique_count}")
     print(f"Missing Pages: {len(missing_pages)}")
     print(f"Unexpected Pages: {len(unexpected_pages)}")
     print(f"Duplicate Page IDs: {len(duplicate_ids)}")
-    print(f"Missing PDF files: {len(missing_files)}")
-    print(f"Incorrect page counts: {len(incorrect_counts)}")
-    print(f"Unreadable PDFs: {len(unreadable_files)}")
     print(f"Duplicate Page Positions: {len(duplicate_pages)}")
+    print(f"Missing PDFs: {all_missing}")
+    print(f"Incorrect page counts: {all_incorrect}")
+    print(f"Unreadable PDFs: {all_unreadable}")
 
 
 if __name__ == "__main__":
